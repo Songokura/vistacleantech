@@ -262,6 +262,24 @@
     sticky.classList.toggle('on', show);
   }
 
+  /* ---------- Конверсии Google Ads: звонок, WhatsApp, форма ----------
+     Каждый тип - один раз за сеанс; ценность задаётся в настройках конверсии в кабинете. */
+  var AW = 'AW-17866151629/', CV = { tel: 'Rll_CMHTlJ8dEM2tn8dC', form: 'jI5PCMnYjZ8dEM2tn8dC', contact: 'I4EwCLPFlZ8dEM2tn8dC' };
+  var sentCv = {};
+  function conv(kind) {
+    if (typeof w.gtag !== 'function' || sentCv[kind]) return;
+    var key = 'cv-' + kind;
+    try { if (w.sessionStorage.getItem(key)) return; w.sessionStorage.setItem(key, '1'); } catch (e) {}
+    sentCv[kind] = 1;
+    w.gtag('event', 'conversion', { send_to: AW + CV[kind], transport_type: 'beacon' });
+  }
+  w.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/^tel:/i.test(h)) conv('tel');
+    else if (/wa\.me|whatsapp/i.test(h)) conv('contact');
+  }, true);
+
   /* ---------- Форма: предзаполнение из кнопок и отправка в WhatsApp ---------- */
   var form = d.getElementById('leadForm');
   var err = d.getElementById('fErr');
@@ -294,6 +312,7 @@
       lbl('fm.need') + ': ' + v('f-need'),
       v('f-task') ? lbl('fm.task') + ': ' + v('f-task') : '',
       v('f-comment') ? lbl('fm.comment') + ': ' + v('f-comment') : ''].filter(Boolean);
+    conv('form');
     w.open('https://wa.me/77018770033?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     var btn = form.querySelector('button[type=submit] span');
     btn.textContent = t('fm.sent') || 'Заявка открыта в WhatsApp - нажмите «Отправить»';

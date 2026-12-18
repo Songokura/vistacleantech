@@ -263,15 +263,20 @@
   }
 
   /* ---------- Конверсии Google Ads: звонок, WhatsApp, форма ----------
+     Два рекламных кабинета на один сайт: каждый получает свою метку.
      Каждый тип - один раз за сеанс; ценность задаётся в настройках конверсии в кабинете. */
-  var AW = 'AW-17866151629/', CV = { tel: 'Rll_CMHTlJ8dEM2tn8dC', form: 'jI5PCMnYjZ8dEM2tn8dC', contact: 'I4EwCLPFlZ8dEM2tn8dC' };
+  var CV = {
+    tel: ['AW-18564643726/ClZwCIPbhs8dEI73p5RF', 'AW-17866151629/Rll_CMHTlJ8dEM2tn8dC'],
+    form: ['AW-18564643726/lOtwCIeJ9LQdEI73p5RF', 'AW-17866151629/jI5PCMnYjZ8dEM2tn8dC'],
+    contact: ['AW-18564643726/u3xICJ29ls8dEI73p5RF', 'AW-17866151629/I4EwCLPFlZ8dEM2tn8dC']
+  };
   var sentCv = {};
   function conv(kind) {
     if (typeof w.gtag !== 'function' || sentCv[kind]) return;
     var key = 'cv-' + kind;
     try { if (w.sessionStorage.getItem(key)) return; w.sessionStorage.setItem(key, '1'); } catch (e) {}
     sentCv[kind] = 1;
-    w.gtag('event', 'conversion', { send_to: AW + CV[kind], transport_type: 'beacon' });
+    CV[kind].forEach(function (id) { w.gtag('event', 'conversion', { send_to: id, transport_type: 'beacon' }); });
   }
   w.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
